@@ -22,11 +22,13 @@ dependencies:
 
   # Local database
   sqflite: ^2.3.3+1
+  sqflite_common_ffi: ^2.3.4
   path: ^1.9.0
   path_provider: ^2.1.4
 
   # Utilities
   intl: ^0.20.2
+  sqflite_common_ffi_web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

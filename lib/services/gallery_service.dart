@@ -11,21 +11,30 @@ class GalleryService {
   GalleryService._();
   static final GalleryService instance = GalleryService._();
 
+  static bool get _isMobile => Platform.isAndroid || Platform.isIOS;
+
   /// Requests photo library access.
   /// Returns [authorized] for full access, [limited] for partial (Android 14+
   /// "select photos" or iOS 14+ limited library), [denied] otherwise.
+  /// On desktop platforms, always returns [authorized] (no permission needed).
   Future<PhotoPermissionStatus> requestPermission() async {
+    if (!_isMobile) return PhotoPermissionStatus.authorized;
     final PermissionState ps = await PhotoManager.requestPermissionExtend();
     if (ps == PermissionState.authorized) return PhotoPermissionStatus.authorized;
     if (ps == PermissionState.limited) return PhotoPermissionStatus.limited;
     return PhotoPermissionStatus.denied;
   }
 
-  /// Opens the device's app-permission settings page.
-  Future<void> openSettings() => PhotoManager.openSetting();
+  /// Opens the device's app-permission settings page. No-op on desktop.
+  Future<void> openSettings() {
+    if (!_isMobile) return Future.value();
+    return PhotoManager.openSetting();
+  }
 
   /// Loads all assets from the Screenshots album (Android) or all images (iOS).
+  /// Returns an empty list on desktop platforms.
   Future<List<AssetEntity>> loadScreenshotAssets() async {
+    if (!_isMobile) return [];
     final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
       type: RequestType.image,
       filterOption: FilterOptionGroup(

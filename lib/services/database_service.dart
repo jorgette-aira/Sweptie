@@ -1,5 +1,8 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:sweptie/models/screenshot_item.dart';
 
 class DatabaseService {
@@ -9,6 +12,10 @@ class DatabaseService {
   Database? _db;
 
   Future<void> init() async {
+    if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    }
     final dbPath = await getDatabasesPath();
     _db = await openDatabase(
       join(dbPath, 'sweptie.db'),
